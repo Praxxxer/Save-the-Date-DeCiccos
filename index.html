@@ -8,8 +8,8 @@
   <!-- Rich preview for iMessage / WhatsApp / SMS -->
   <meta property="og:title" content="Save the Date — Tony & Ashton" />
   <meta property="og:description" content="August 10, 2027 • Verona, Italy. Tap to open your invitation and share your mailing address." />
-  <meta property="og:image" content="save-the-date.jpg" />
   <meta property="og:image" content="https://praxxxer.github.io/Save-the-Date-DeCiccos/save-the-date.jpg" />
+  <meta property="og:type" content="website" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,6 +31,10 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+    }
 
     body {
       background: radial-gradient(circle at top, #F6F1E8 0%, var(--bg) 100%);
@@ -214,6 +218,85 @@
       border-radius: 4px;
       box-shadow: 0 22px 60px rgba(43, 33, 27, 0.22);
       display: block;
+    }
+
+    /* ================= SIDE SCROLL CUE ================= */
+    .scroll-cue {
+      position: fixed;
+      top: 50%;
+      left: calc(50% + 308px);
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 10px;
+      background: rgba(248, 244, 236, 0.88);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid #DDD2C1;
+      border-radius: 999px;
+      box-shadow: 0 10px 26px rgba(43, 33, 27, 0.12);
+      color: var(--olive-dark);
+      text-decoration: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.3s ease, border-color 0.2s ease;
+      z-index: 40;
+    }
+
+    .scroll-cue.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .scroll-cue.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scroll-cue:hover {
+      border-color: var(--olive);
+      color: var(--ink);
+    }
+
+    .scroll-cue-label {
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+    }
+
+    .scroll-cue-arrow {
+      width: 20px;
+      height: 20px;
+      animation: bounceDown 1.7s ease-in-out infinite;
+    }
+
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(5px); }
+    }
+
+    /* Tuck into bottom-right edge on tablets & phones */
+    @media (max-width: 780px) {
+      .scroll-cue {
+        top: auto;
+        left: auto;
+        right: 14px;
+        bottom: 20px;
+        transform: none;
+        flex-direction: row;
+        padding: 10px 14px;
+        gap: 6px;
+      }
+
+      .scroll-cue-label {
+        writing-mode: horizontal-tb;
+        letter-spacing: 1.5px;
+      }
     }
 
     /* Action buttons */
@@ -429,8 +512,16 @@
     </section>
   </main>
 
+  <!-- SIDE SCROLL CUE (appears once card is revealed; auto-hides at RSVP form) -->
+  <a href="#rsvp-section" id="scroll-cue" class="scroll-cue" aria-label="Scroll down to share your details">
+    <span class="scroll-cue-label">RSVP</span>
+    <svg class="scroll-cue-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <polyline points="6 13 12 19 18 13"></polyline>
+    </svg>
+  </a>
+
   <script>
-    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE:
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby7G4VEl8MXwXGP5dWdqxCuxltTJBx9RBXlPHqKRFFI7AdceskdOFwjnHykf7f06vSpTg/exec";
 
     // Optional URL personalization: ?to=The+Smith+Family
@@ -445,6 +536,8 @@
     const envelopeWrap = document.getElementById("envelope");
     const envelopeStage = document.getElementById("envelope-stage");
     const revealStage = document.getElementById("reveal-stage");
+    const scrollCue = document.getElementById("scroll-cue");
+    const rsvpSection = document.getElementById("rsvp-section");
 
     function openEnvelope() {
       if (envelopeWrap.classList.contains("is-open")) return;
@@ -457,7 +550,10 @@
       setTimeout(() => {
         envelopeStage.style.display = "none";
         revealStage.classList.add("visible");
-        requestAnimationFrame(() => revealStage.classList.add("shown"));
+        requestAnimationFrame(() => {
+          revealStage.classList.add("shown");
+          scrollCue.classList.add("visible");
+        });
         window.scrollTo({ top: 0, behavior: "smooth" });
       }, 1800);
     }
@@ -469,6 +565,15 @@
         openEnvelope();
       }
     });
+
+    // Auto-hide the scroll cue once the guest scrolls down to the RSVP card
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        scrollCue.classList.toggle("is-hidden", entry.isIntersecting);
+      });
+    }, { threshold: 0.2 });
+
+    observer.observe(rsvpSection);
 
     // Client-side .ics download for Apple Calendar & Outlook
     document.getElementById("ics-btn").addEventListener("click", () => {
@@ -495,7 +600,7 @@
       URL.revokeObjectURL(url);
     });
 
-    // Submit form to Google Sheets (text/plain avoids CORS preflight issues with Apps Script)
+    // Submit form to Google Sheets (mode: "no-cors" prevents false CORS errors on Apps Script 302 redirects)
     const form = document.getElementById("rsvp-form");
     const submitBtn = document.getElementById("submit-btn");
     const statusMsg = document.getElementById("status-msg");
@@ -509,13 +614,12 @@
       const payload = Object.fromEntries(new FormData(form).entries());
 
       try {
-        const res = await fetch(SCRIPT_URL, {
+        await fetch(SCRIPT_URL, {
           method: "POST",
+          mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-
-        if (!res.ok) throw new Error("Request failed");
 
         form.reset();
         statusMsg.textContent = "Grazie! We received your details and can't wait to celebrate with you.";
