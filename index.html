@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Save the Date — Tony &amp; Ashton | Verona, Italy</title>
+
+  <!-- Rich preview for iMessage / WhatsApp / SMS -->
+  <meta property="og:title" content="Save the Date — Tony & Ashton" />
+  <meta property="og:description" content="August 10, 2027 • Verona, Italy. Tap to open your invitation and share your mailing address." />
+  <meta property="og:image" content="save-the-date.jpg" />
+  <meta property="og:image" content="https://praxxxer.github.io/Save-the-Date-DeCiccos/save-the-date.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #EFE9DF;
+      --paper: #F8F4EC;
+      --ink: #2B211B;
+      --muted: #6E5F52;
+      --olive: #6B7D57;
+      --olive-dark: #4F5E3F;
+      --gold: #A68D60;
+      --env-body: #3E4A36;      /* Deep Italian olive envelope */
+      --env-flap: #4A5841;
+      --env-pocket: #343F2D;
+      --env-liner: #DFD5C3;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top, #F6F1E8 0%, var(--bg) 100%);
+      color: var(--ink);
+      font-family: 'Montserrat', -apple-system, sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 64px;
+    }
+
+    /* ================= STAGE 1: ENVELOPE ================= */
+    #envelope-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      width: 100%;
+      max-width: 460px;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    #envelope-stage.fade-out {
+      opacity: 0;
+      transform: translateY(-24px) scale(0.97);
+      pointer-events: none;
+    }
+
+    .addressed-to {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.45rem;
+      color: var(--muted);
+      text-align: center;
+      min-height: 1.8rem;
+    }
+
+    .envelope-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 7 / 5;
+      perspective: 1200px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--env-liner);
+      border-radius: 4px;
+      box-shadow: 0 24px 55px rgba(43, 33, 27, 0.24);
+      transform-style: preserve-3d;
+    }
+
+    /* Card tucked inside */
+    .card-peek {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 8%;
+      height: 84%;
+      background: var(--paper) url('save-the-date.jpg') center/cover no-repeat;
+      border-radius: 2px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      z-index: 2;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+    }
+
+    /* Left & right envelope folds */
+    .env-sides {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .env-sides::before,
+    .env-sides::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--env-body);
+    }
+    .env-sides::before { clip-path: polygon(0 0, 52% 52%, 0 100%); }
+    .env-sides::after  { clip-path: polygon(100% 0, 48% 52%, 100% 100%); }
+
+    /* Bottom pocket triangle */
+    .env-bottom {
+      position: absolute;
+      inset: 0;
+      background: var(--env-pocket);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* Top flap */
+    .env-flap {
+      position: absolute;
+      inset: 0;
+      background: var(--env-flap);
+      clip-path: polygon(0 0, 100% 0, 50% 56%);
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 5;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.18));
+    }
+
+    /* Wax seal */
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #C7AD7F, var(--gold) 65%, #7D6740);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 0 0 4px rgba(255, 248, 232, 0.22);
+      display: grid;
+      place-items: center;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.2rem;
+      letter-spacing: 1px;
+      color: #FBF6EC;
+      z-index: 6;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .envelope-wrap:hover .wax-seal {
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    /* Open state */
+    .envelope-wrap.is-open .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.75);
+    }
+    .envelope-wrap.is-open .env-flap {
+      transform: rotateX(-180deg);
+      z-index: 1;
+    }
+    .envelope-wrap.is-open .card-peek {
+      transform: translateY(-48%);
+    }
+
+    .tap-hint {
+      font-size: 0.78rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ================= STAGE 2: CARD & SURVEY ================= */
+    #reveal-stage {
+      display: none;
+      width: 100%;
+      max-width: 560px;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+
+    #reveal-stage.visible {
+      display: flex;
+    }
+    #reveal-stage.shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card-full {
+      width: 100%;
+      border-radius: 4px;
+      box-shadow: 0 22px 60px rgba(43, 33, 27, 0.22);
+      display: block;
+    }
+
+    /* Action buttons */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 3px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--olive);
+      color: #FFFDF9;
+      border: 1px solid var(--olive);
+    }
+    .btn-primary:hover { background: var(--olive-dark); border-color: var(--olive-dark); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid #C5B8A5;
+    }
+    .btn-outline:hover { background: var(--paper); border-color: var(--ink); }
+
+    /* Survey / Address Card */
+    .rsvp-card {
+      width: 100%;
+      background: var(--paper);
+      border: 1px solid #DDD2C1;
+      border-radius: 4px;
+      padding: 36px 28px;
+      box-shadow: 0 12px 32px rgba(43, 33, 27, 0.08);
+    }
+
+    .rsvp-card h2 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .rsvp-subtitle {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 12px 14px;
+      background: #FFFDF9;
+      border: 1px solid #D4C8B6;
+      border-radius: 3px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--olive);
+    }
+
+    textarea { resize: vertical; min-height: 78px; }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 480px) {
+      .row-2 { grid-template-columns: 1fr; }
+      .rsvp-card { padding: 28px 20px; }
+    }
+
+    #submit-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px;
+    }
+
+    .status-msg {
+      margin-top: 16px;
+      text-align: center;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.2rem;
+      color: var(--olive-dark);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- STAGE 1: INTERACTIVE ENVELOPE -->
+  <section id="envelope-stage">
+    <div id="addressed-to" class="addressed-to"></div>
+
+    <div id="envelope" class="envelope-wrap" role="button" tabindex="0" aria-label="Open Save the Date envelope">
+      <div class="envelope">
+        <div class="card-peek"></div>
+        <div class="env-sides"></div>
+        <div class="env-bottom"></div>
+        <div class="env-flap"></div>
+        <div class="wax-seal">T &amp; A</div>
+      </div>
+    </div>
+
+    <p class="tap-hint">Tap the seal to open</p>
+  </section>
+
+  <!-- STAGE 2: FULL CARD + CALENDAR + ADDRESS/RSVP SURVEY -->
+  <main id="reveal-stage">
+    <img src="save-the-date.jpg" alt="Save the Date — Tony & Ashton, August 10, 2027, Verona, Italy" class="card-full" />
+
+    <div class="actions">
+      <a class="btn btn-outline"
+         href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Tony+%26+Ashton%27s+Wedding&dates=20270810/20270811&location=Verona%2C+Italy&details=Formal+invitation+to+follow."
+         target="_blank" rel="noopener">
+        Google Calendar
+      </a>
+      <button type="button" id="ics-btn" class="btn btn-outline">Apple / Outlook (.ics)</button>
+      <a href="#rsvp-section" class="btn btn-primary">Share Address &amp; RSVP</a>
+    </div>
+
+    <section id="rsvp-section" class="rsvp-card">
+      <h2>Share Your Details</h2>
+      <p class="rsvp-subtitle">Help us prepare formal invitations &amp; travel info for Verona</p>
+
+      <form id="rsvp-form">
+        <div class="field">
+          <label for="names">Full Name(s) in Your Party *</label>
+          <input id="names" name="names" type="text" required placeholder="e.g., Jane & John Doe" />
+        </div>
+
+        <div class="field">
+          <label for="email">Email Address *</label>
+          <input id="email" name="email" type="email" required placeholder="you@example.com" />
+        </div>
+
+        <div class="field">
+          <label for="address">Mailing Address (for Formal Invitation) *</label>
+          <textarea id="address" name="address" required placeholder="Street, Apt, City, State, ZIP"></textarea>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="likelihood">Expecting to Join Us in Verona?</label>
+            <select id="likelihood" name="likelihood">
+              <option value="Definitely there">Definitely there!</option>
+              <option value="Very likely">Very likely</option>
+              <option value="Still figuring out travel">Still figuring out travel</option>
+              <option value="Sadly unable to make it">Sadly unable to make it</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="partySize">Number in Party</label>
+            <select id="partySize" name="partySize">
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+              <option value="4">4+</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="notes">Travel Questions or Notes (Optional)</label>
+          <textarea id="notes" name="notes" placeholder="Flight/hotel questions, dietary notes, or a quick hello"></textarea>
+        </div>
+
+        <button type="submit" id="submit-btn" class="btn btn-primary">Submit Details</button>
+        <p id="status-msg" class="status-msg"></p>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE:
+    const SCRIPT_URL = "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";
+
+    // Optional URL personalization: ?to=The+Smith+Family
+    const params = new URLSearchParams(window.location.search);
+    const guestName = params.get("to");
+    if (guestName) {
+      document.getElementById("addressed-to").textContent = `For ${guestName}`;
+      document.getElementById("names").value = guestName;
+    }
+
+    // Envelope opening transition
+    const envelopeWrap = document.getElementById("envelope");
+    const envelopeStage = document.getElementById("envelope-stage");
+    const revealStage = document.getElementById("reveal-stage");
+
+    function openEnvelope() {
+      if (envelopeWrap.classList.contains("is-open")) return;
+      envelopeWrap.classList.add("is-open");
+
+      setTimeout(() => {
+        envelopeStage.classList.add("fade-out");
+      }, 1250);
+
+      setTimeout(() => {
+        envelopeStage.style.display = "none";
+        revealStage.classList.add("visible");
+        requestAnimationFrame(() => revealStage.classList.add("shown"));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 1800);
+    }
+
+    envelopeWrap.addEventListener("click", openEnvelope);
+    envelopeWrap.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openEnvelope();
+      }
+    });
+
+    // Client-side .ics download for Apple Calendar & Outlook
+    document.getElementById("ics-btn").addEventListener("click", () => {
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Tony & Ashton//Save the Date//EN",
+        "BEGIN:VEVENT",
+        "DTSTART;VALUE=DATE:20270810",
+        "DTEND;VALUE=DATE:20270811",
+        "SUMMARY:Tony & Ashton's Wedding",
+        "LOCATION:Verona, Italy",
+        "DESCRIPTION:Save the Date! Formal invitation to follow.",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tony-and-ashton-verona-2027.ics";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Submit form to Google Sheets (text/plain avoids CORS preflight issues with Apps Script)
+    const form = document.getElementById("rsvp-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const statusMsg = document.getElementById("status-msg");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending...";
+      statusMsg.style.display = "none";
+
+      const payload = Object.fromEntries(new FormData(form).entries());
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error("Request failed");
+
+        form.reset();
+        statusMsg.textContent = "Grazie! We received your details and can't wait to celebrate with you.";
+        statusMsg.style.color = "#4F5E3F";
+        statusMsg.style.display = "block";
+        submitBtn.textContent = "Submitted";
+      } catch (err) {
+        statusMsg.textContent = "Something went wrong sending your response—please try again or text us directly.";
+        statusMsg.style.color = "#8B3A3A";
+        statusMsg.style.display = "block";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Details";
+      }
+    });
+  </script>
+</body>
+</html>
